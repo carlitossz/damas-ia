@@ -1,0 +1,13 @@
+{
+  "name": "damas-ia",
+  "version": "0.1.0",
+  "description": "Game AI Challenge - Damas reducidas 6x6 (Equipo 07, UNET)",
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "start": "npx --yes serve .",
+    "compare": "node experiments/compare.js",
+    "tournament": "node experiments/tournament.js"
+  },
+  "engines": { "node": ">=18" }
+}
