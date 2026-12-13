@@ -1,11 +1,15 @@
 // RESPONSABLE: A (Reglas)
 // Estado inicial, aplicar jugada, terminales y utilidad.
 
+import { emptyBoard, setPiece } from './board.js';
+
 export const WIN_VALUE = 10000;
 
 export function initialState() {
-  // TODO(A): X en (1,2),(1,4),(1,6),(2,1); O en (6,1),(6,3),(6,5),(5,6). Empieza X.
-  throw new Error('TODO(A): initialState');
+  const board = emptyBoard();
+  for (const [r, c] of [[1, 2], [1, 4], [1, 6], [2, 1]]) setPiece(board, r, c, { color: 'X', king: false });
+  for (const [r, c] of [[6, 1], [6, 3], [6, 5], [5, 6]]) setPiece(board, r, c, { color: 'O', king: false });
+  return { board, turn: 'X', noProgress: 0 };
 }
 
 export function getCurrentPlayer(state) {
