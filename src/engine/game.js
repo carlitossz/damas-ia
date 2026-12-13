@@ -1,7 +1,8 @@
 // RESPONSABLE: A (Reglas)
 // Estado inicial, aplicar jugada, terminales y utilidad.
 
-import { emptyBoard, setPiece } from './board.js';
+import { emptyBoard, setPiece, getPiece, cloneBoard, SIZE } from './board.js';
+import { promotionRow } from './rules.js';
 
 export const WIN_VALUE = 10000;
 
@@ -18,8 +19,26 @@ export function getCurrentPlayer(state) {
 
 /** Devuelve un estado NUEVO. Nunca modifica `state`. */
 export function applyMove(state, move) {
-  // TODO(A): mover, retirar capturadas, promover al FINAL, actualizar noProgress, cambiar turno.
-  throw new Error('TODO(A): applyMove');
+  const board = cloneBoard(state.board);
+  const [fromR, fromC] = move.from;
+  const [toR, toC] = move.path[move.path.length - 1];
+
+  // 1. Levantar la pieza y quitar las capturadas.
+  const piece = getPiece(board, fromR, fromC);
+  setPiece(board, fromR, fromC, null);
+  for (const [r, c] of move.captured) setPiece(board, r, c, null);
+
+  // 2. Promocion: solo AL FINAL de la jugada completa.
+  const promoted = !piece.king && toR === promotionRow(piece.color);
+  setPiece(board, toR, toC, { color: piece.color, king: piece.king || promoted });
+
+  // 3. Contador de no progreso: se reinicia con captura o promocion, si no suma 1.
+  const progress = move.captured.length > 0 || promoted;
+  return {
+    board,
+    turn: state.turn === 'X' ? 'O' : 'X',
+    noProgress: progress ? 0 : state.noProgress + 1,
+  };
 }
 
 export function isTerminal(state) {
