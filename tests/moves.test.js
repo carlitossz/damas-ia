@@ -20,8 +20,9 @@ test('O tambien tiene 5 jugadas y avanza hacia la fila 1', () => {
 });
 
 test('un peon no se sale del tablero ni pisa piezas', () => {
-  const s = stateFrom([[2, 1, 'X'], [3, 2, 'O']]);
-  assert.deepEqual(destinos(getLegalMoves(s)), []); // (3,2) ocupada y (3,0) no existe
+  // (3,2) esta ocupada, (3,0) no existe y el salto sobre (3,2) cae en (4,3), que tambien esta ocupada.
+  const s = stateFrom([[2, 1, 'X'], [3, 2, 'O'], [4, 3, 'O']]);
+  assert.deepEqual(destinos(getLegalMoves(s)), []);
 });
 
 test('una dama se mueve en las 4 diagonales', () => {
