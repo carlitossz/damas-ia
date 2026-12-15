@@ -1,0 +1,13 @@
+posicion,profundidad,agente,jugada,saltos,cadena_max_legal,eval_antes,eval_despues,delta,valor_busqueda
+01-inicial,4,minimax,"1,6>2,5",0,0,0,0.5,0.5,0
+01-inicial,4,alfabeta,"1,6>2,5",0,0,0,0.5,0.5,0
+01-inicial,6,minimax,"1,2>2,3",0,0,0,0.5,0.5,-1
+01-inicial,6,alfabeta,"1,2>2,3",0,0,0,0.5,0.5,-1
+02-tactica,4,minimax,"1,2>3,4>5,6",2,2,-15,11,26,11.5
+02-tactica,4,alfabeta,"1,2>3,4>5,6",2,2,-15,11,26,11.5
+02-tactica,6,minimax,"1,2>3,4>5,6",2,2,-15,11,26,11.5
+02-tactica,6,alfabeta,"1,2>3,4>5,6",2,2,-15,11,26,11.5
+04-limite,4,minimax,"1,2>2,1",0,0,0,-0.5,-0.5,0
+04-limite,4,alfabeta,"1,2>2,1",0,0,0,-0.5,-0.5,0
+04-limite,6,minimax,"1,2>2,1",0,0,0,-0.5,-0.5,0
+04-limite,6,alfabeta,"1,2>2,1",0,0,0,-0.5,-0.5,0

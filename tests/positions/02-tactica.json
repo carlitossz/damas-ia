@@ -1,0 +1,13 @@
+{
+  "name": "02-tactica",
+  "turn": "X",
+  "noProgress": 0,
+  "pieces": [
+    { "r": 1, "c": 2, "color": "X", "king": false },
+    { "r": 2, "c": 1, "color": "X", "king": false },
+    { "r": 2, "c": 3, "color": "O", "king": false },
+    { "r": 3, "c": 2, "color": "O", "king": false },
+    { "r": 4, "c": 5, "color": "O", "king": false }
+  ],
+  "expected": "Captura obligatoria con dos opciones: salto simple de (2,1) o cadena doble de (1,2) a (5,6) capturando (2,3) y (4,5). Un agente que mira material debe elegir la cadena doble (captura 2 piezas)."
+}

@@ -1,0 +1,16 @@
+{
+  "name": "01-inicial",
+  "turn": "X",
+  "noProgress": 0,
+  "pieces": [
+    { "r": 1, "c": 2, "color": "X", "king": false },
+    { "r": 1, "c": 4, "color": "X", "king": false },
+    { "r": 1, "c": 6, "color": "X", "king": false },
+    { "r": 2, "c": 1, "color": "X", "king": false },
+    { "r": 5, "c": 6, "color": "O", "king": false },
+    { "r": 6, "c": 1, "color": "O", "king": false },
+    { "r": 6, "c": 3, "color": "O", "king": false },
+    { "r": 6, "c": 5, "color": "O", "king": false }
+  ],
+  "expected": "Posicion inicial oficial (4 peones por bando, mueve X). Sin capturas posibles: solo pasos simples. Minimax y alfa-beta deben dar el mismo valor y la misma jugada en cada profundidad; alfa-beta con menos nodos."
+}
