@@ -2,7 +2,7 @@
 
 Universidad Nacional Experimental del Tachira - Introduccion a la IA
 
-**Web:** (pegar URL de GitHub Pages)
+**Web:** https://carlitossz.github.io/damas-ia/
 
 ## Integrantes y roles
 | Integrante | Rol |
