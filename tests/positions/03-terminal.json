@@ -1,0 +1,10 @@
+{
+  "name": "03-terminal",
+  "turn": "X",
+  "noProgress": 0,
+  "pieces": [
+    { "r": 6, "c": 1, "color": "X", "king": false },
+    { "r": 3, "c": 4, "color": "O", "king": false }
+  ],
+  "expected": "Posicion terminal: X esta en la ultima fila, no puede mover y le toca. Pierde X. utility(O)=+10000, utility(X)=-10000. Los agentes no deben devolver jugada (move=null)."
+}

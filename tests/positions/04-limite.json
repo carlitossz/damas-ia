@@ -1,0 +1,10 @@
+{
+  "name": "04-limite",
+  "turn": "X",
+  "noProgress": 39,
+  "pieces": [
+    { "r": 1, "c": 2, "color": "X", "king": false },
+    { "r": 6, "c": 5, "color": "O", "king": false }
+  ],
+  "expected": "Caso limite: 39 plies sin captura ni promocion y no hay capturas. Cualquier jugada llega a 40 y la partida termina en EMPATE (valor 0). Con 39 aun no es terminal."
+}

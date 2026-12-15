@@ -32,7 +32,12 @@ Equipo 07 - Introducción a la IA - UNET
 
 | # | Integrante | Herramienta | Tarea | Propuesta de la IA | Qué modificamos | Cómo lo verificamos |
 |---|---|---|---|---|---|---|
-| 1 | David | | | | | |
+| 1 | David | Claude | Posiciones de prueba JSON | Cuatro posiciones (`01-inicial`, `02-tactica`, `03-terminal`, `04-limite`) con el formato de `docs/CONTRATO.md` y el resultado esperado de cada una. | Se revisaron las coordenadas (solo casillas oscuras, fila+columna impar) y se ajustó el texto `expected` a lo que el motor realmente devuelve. | `stateFromJSON` las carga sin error; `tests/positions.test.js` comprueba terminal, utilidad, jugada elegida y empate por 40 plies. |
+| 2 | David | Claude | Pruebas automatizadas (`node --test`) | Reemplazar los `test.todo` de `agents.test.js` y `rules.test.js` por pruebas reales y agregar `positions.test.js`, `search-demo.test.js` y `experiments.test.js`. | Se leyó cada prueba contra `docs/CONTRATO.md` y el código del motor para entender qué verifica; se ejecutaron en la rama `feat/pruebas`. | `npm test`: 102 pruebas, 102 superadas, 0 fallidas, 0 pendientes (antes 64 con 12 TODO). |
+| 3 | David | Claude | Búsquedas BFS / DFS / DLS / IDDFS | Recorrer el árbol de jugadas con cola (BFS), pila (DFS) y recursión con límite (DLS), contando nodos por nivel. | Se mantuvo la misma convención de conteo de nodos de Minimax (raíz incluida, terminales sin expandir). | Nodos por nivel 1, 5, 25, 125, 583; el acumulado (6, 31, 156, 739) coincide con los nodos de Minimax; prueba automática en `search-demo.test.js`. |
+| 4 | David | Claude | Experimentos y CSV | `compare.js` (Minimax vs alfa-beta), `tournament.js` (10 partidas por agente contra el aleatorio, 5 por lado) y `run_experiments.js`, con mediana de 3 ejecuciones y exportación a CSV. | Se fijaron las semillas 1 a 5 por lado y se añadió la comprobación de que nodos, valor y jugada no cambian entre las 3 ejecuciones. | `node experiments/run_experiments.js` genera `decisiones.csv`, `partidas.csv` y `partidas_detalle.csv`; alfa-beta coincide con Minimax en las 20 comparaciones. |
+| 5 | David | Claude | Entregables que pedía el informe de Kimberly | Al contrastar su informe con el repo se detectaron dos pendientes de mi parte: la métrica de cadenas y la evaluación antes/después, más dos profundidades viables. Se agregó `experiments/metrics.js`, `cadenas.csv` y `evaluacion.csv`. | Se definió "viable" como Minimax por debajo de 0,5 s por decisión y se eligieron las profundidades 4 y 6; se interpretó "antes/después" como la evaluación estática del estado antes y después de la jugada elegida. | `npm test`: 104 pruebas superadas; los nodos del README coinciden con los del informe de Kimberly (6, 31, 156, 739, 3272 contra 6, 19, 44, 162, 612). |
+| 6 | David | Claude | README y análisis | Tablas de resultados, análisis de las 4 posiciones, conexión con BFS/DFS/DLS y limitaciones. | Se contrastaron las cifras del README con los CSV generados y se dejó pendiente la URL de la web. | Cada número de las tablas se copió de `experiments/results/*.csv` de la última ejecución. |
 
 ## 5. Decisiones técnicas propias del equipo
 
@@ -62,7 +67,21 @@ Pendiente de completar.
 
 ### David
 
-Pendiente de completar.
+**Decisión 1 - Semilla distinta en cada jugada del aleatorio (torneo reproducible).**
+`random.js` crea un generador nuevo con `makeRng(seed)` en cada llamada, así que con una semilla fija el primer número siempre es el mismo y la jugada elegida solo depende de cuántas jugadas legales hay: las partidas no serían independientes. Se decidió usar `semilla + número de jugada` y registrar la semilla base (1 a 5 por lado) en `partidas.csv`. Alternativa descartada: usar `Math.random()`, prohibido por el contrato porque no se puede reproducir.
+Propuesta de Claude, aplicada en `experiments/tournament.js`. Verificación: cada partida se juega 3 veces y el script falla si cambian el resultado, los plies o los nodos; además las 5 semillas producen partidas distintas (13, 17, 19, 31 y 17 plies como X) y la misma semilla repite la misma partida (`tests/experiments.test.js`).
+
+**Decisión 2 - Mediana de 3 ejecuciones y control de determinismo.**
+El tiempo de una ejecución es ruidoso (el motor de JavaScript tarda en calentarse: en una corrida alfa-beta a profundidad 2 salió más lento que a profundidad 3). Se decidió medir cada decisión 3 veces y reportar la mediana del tiempo, pero **comparar los algoritmos por nodos**, que no dependen del computador. El script también comprueba que nodos, valor y jugada son iguales en las 3 repeticiones; si no, se detiene.
+Propuesta de Claude, aplicada en `experiments/compare.js` y `tournament.js`. Verificación: los nodos (6, 31, 156, 739, 3272 contra 6, 19, 44, 162, 612) coinciden con los que Kimberly midió en su computador, aunque sus tiempos sean distintos.
+
+**Decisión 3 - Profundidades viables 4 y 6.**
+Se definió "viable" como que Minimax tarde menos de unos 0,5 s por decisión, para que la web no se sienta trabada. En la posición inicial eso se cumple hasta profundidad 7 (0,29 s) y deja de cumplirse en la 8 (0,9 s). Se eligió la 4 (739 nodos) y la 6 (13273 nodos) porque la primera ve dos jugadas de cada bando, la segunda tres, y ambas son rápidas incluso con Minimax. Alternativa descartada: profundidad 8, porque Minimax ya tarda casi un segundo por jugada.
+Propuesta de Claude a partir de las mediciones de `decisiones.csv`; los valores medidos están en el README.
+
+**Decisión 4 - Contar nodos en BFS/DFS/DLS con la misma convención que Minimax.**
+Para poder comparar las búsquedas no informadas con Minimax, se cuenta la raíz, se cuentan los terminales y un terminal o un nodo en el límite no se expande. Con esa convención el total de BFS/DFS/DLS a profundidad d es igual al de Minimax (1, 5, 25, 125, 583 nodos por nivel; acumulado 6, 31, 156, 739), lo que muestra que Minimax recorre el mismo árbol que DLS y además calcula un valor.
+Propuesta de Claude, aplicada en `src/search-demo/uninformed.js`. Verificación: `tests/search-demo.test.js` compara los nodos de DLS con los de Minimax en profundidades 1 a 4.
 
 ## 6. Validación final de las decisiones propias
 
