@@ -8,7 +8,13 @@ Equipo 07 - Introducción a la IA - UNET
 
 | # | Integrante | Herramienta | Tarea | Propuesta de la IA | Qué modificamos | Cómo lo verificamos |
 |---|---|---|---|---|---|---|
-| 1 | Carlos | | | | | |
+| 1 | Carlos | Claude | Estructura del repositorio y contrato de datos | Esqueleto del repo con una carpeta por rol, `docs/CONTRATO.md` (forma del estado, de las jugadas y de los agentes), `CONTRIBUTING.md`, un juego de juguete (Nim) para probar los agentes sin el motor y la guía de desarrollo. | Se decidió el reparto de roles (Carlos motor, Kimberly agentes, Alejandro web, David pruebas), se creó el repositorio, las ramas `feat/*` y la protección de `main`. | `npm test` pasó con el esqueleto; carpetas y ramas comprobadas en GitHub. |
+| 2 | Carlos | Claude | Tablero y estado inicial (`board.js`, `initialState`) | Matriz 6x6 con coordenadas de 1 a 6 y el índice 0 oculto dentro de `getPiece` y `setPiece`; `cloneBoard` copia cada pieza para no alterar el estado padre. | Se incorporó y se comprobó que las 8 piezas iniciales coinciden con el enunciado. | `tests/board.test.js` (4 pruebas); `npm test`: 9 superadas. |
+| 3 | Carlos | Claude | Pasos simples y `applyMove` | `getLegalMoves` en orden determinista (por filas y direcciones fijas) y `applyMove` sobre una copia, con promoción al final del turno y contador de no progreso. | Se incorporó tal cual tras ejecutar las pruebas. | `tests/moves.test.js` (9 pruebas); `npm test`: 18 superadas. |
+| 4 | Carlos | Claude | Capturas, cadenas, estados terminales y JSON | `chainsFrom` recursivo sobre una copia del tablero, captura obligatoria global, `isTerminal` con la derrota antes que el empate, `utility` y `stateFromJSON`/`stateToJSON` con validación. | Se decidió retirar las capturadas al instante (Decisión 1). Dos pruebas fallaron al principio por errores de las propias pruebas (no del motor) y se corrigieron. | `tests/captures.test.js` (13) y `tests/terminal.test.js` (9); `npm test`: 40 superadas, 0 fallidas. Motor fusionado en `main` con el PR #1. |
+| 5 | Carlos | Claude | Web conectada al motor y a los agentes | Reescribir `ui.js` usando el motor y los agentes reales, con la lógica en `controller.js` (probable en Node sin navegador) y conservando el estilo visual de Alejandro. | Se incorporó en `feat/web` y se fusionó con la rama remota de Alejandro conservando la versión integrada (`merge -s ours`), de modo que su commit queda en el historial. | `tests/web.test.js` (12 pruebas); `npm test`: 52 superadas; prueba con un navegador simulado que juega una cadena, carga un caso y compara agentes. |
+| 6 | Carlos | Claude | Git, GitHub y despliegue | Pasos para clonar, crear ramas, abrir Pull Requests, proteger `main` y activar GitHub Pages. | Se aplicaron los pasos y se bajaron a 0 las aprobaciones requeridas por PR para no frenar el trabajo (Decisión 4). | URL publicada en GitHub Pages y escrita en el README; PR #1 fusionado. |
+| 7 | Carlos | Claude | Revisión del trabajo de los demás | Revisar `feat/agentes` y `feat/pruebas`: comparación de Minimax y alfa-beta en 6.752 casos (posiciones de 60 partidas aleatorias, profundidades 1 a 4) y reproducción de los experimentos para comparar los CSV. | Con ese resultado se decidió fusionar el PR de las pruebas en `main`. | 0 diferencias de valor o jugada entre Minimax y alfa-beta; CSV idénticos salvo tiempos; `npm test` en `feat/pruebas`: 104 superadas. |
 
 ## 2. Kimberly Zapata - Agentes inteligentes
 
@@ -26,7 +32,7 @@ Equipo 07 - Introducción a la IA - UNET
 
 | # | Integrante | Herramienta | Tarea | Propuesta de la IA | Qué modificamos | Cómo lo verificamos |
 |---|---|---|---|---|---|---|
-| 1 | Alejandro | | | | | |
+| 1 | Alejandro | Sin registro | Primera versión de la interfaz (`web/`): tablero 6x6 con piezas de prueba y estilo visual | Pendiente: Alejandro debe indicar si usó alguna herramienta de IA y para qué. | La integración de la web con el motor y los agentes la realizó Carlos (ver sección 1, fila 5), conservando el estilo visual de Alejandro. | Pendiente de que Alejandro lo complete. |
 
 ## 4. David - Pruebas y experimentos
 
@@ -45,7 +51,21 @@ El enunciado exige un mínimo de dos decisiones técnicas propias del equipo.
 
 ### Carlos
 
-Pendiente de completar.
+**Decisión 1 - Retirar las piezas capturadas al instante.**
+El enunciado no dice si una pieza capturada se retira en el momento del salto o al final de la cadena. Se decidió retirarla **al instante** y dejar libre la casilla de origen de la pieza que se mueve durante toda la cadena. Con esto una dama puede dar la vuelta completa y volver a su casilla, y el generador de cadenas es una recursión simple sobre una copia del tablero. Alternativa descartada: retirarlas al final, que obliga a prohibir saltar dos veces sobre la misma pieza.
+Propuesta de Claude; decisión confirmada por Carlos. Verificación: `tests/captures.test.js` incluye el caso de la dama que captura cuatro piezas en rombo y termina en su casilla de origen, y `npm test` pasa con 40 pruebas.
+
+**Decisión 2 - Todo en JavaScript, sin backend en Python.**
+Se evaluó usar Python como backend de la IA con React o con HTML, JS y CSS en el frontend. Se decidió escribir motor, agentes y web en JavaScript, porque así el mismo código corre en el navegador y en Node (experimentos), se publica gratis en GitHub Pages, el tiempo de decisión no incluye latencia de red y las reglas no se duplican en dos lenguajes (el enunciado exige que todos los agentes compartan exactamente las mismas reglas).
+Recomendación de Claude; decisión tomada por Carlos tras comparar las opciones. Verificación: los experimentos de David (Node) y la web (navegador) usan el mismo `src/engine` y el mismo `src/agents`, y dan los mismos nodos y jugadas.
+
+**Decisión 3 - Carlos hace el motor de reglas.**
+El motor es la parte de la que dependen todos (agentes, web y pruebas) y la más delicada por las cadenas de captura. Se decidió que lo hiciera Carlos, y que Kimberly hiciera los agentes, para no depender de alguien externo en el camino crítico. Se construyó en tres pasos (tablero, pasos simples, capturas) para liberar a los demás cuanto antes.
+Propuesta de Carlos; Claude señaló el riesgo y la forma de mitigarlo. Verificación: el motor estuvo en `main` (PR #1) antes de que se fusionaran los agentes y la web, y ninguna otra rama necesitó modificarlo.
+
+**Decisión 4 - Pull Requests obligatorios pero sin aprobación mínima.**
+Se mantuvo la protección de `main` (todo entra por Pull Request) pero se bajó de 1 a 0 el número de aprobaciones requeridas, para no bloquear a un equipo de cuatro con una sola persona integrando. Costo asumido: la revisión cruzada ya no es obligatoria en GitHub, así que el equipo debe leerse el código entre sí de forma voluntaria antes de la defensa.
+Decisión de Carlos. Verificación: los PR #1, #2, #4, #5 y #6 se fusionaron sin bloqueos y quedó el historial de cada cambio.
 
 ### Kimberly Zapata
 
