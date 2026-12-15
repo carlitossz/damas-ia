@@ -1,6 +1,4 @@
 
-// Evaluacion heuristica desde la perspectiva fija de MAX.
-
 export const WEIGHTS = {
     material: 10,
     mobility: 1,
@@ -17,38 +15,30 @@ export function evaluate(game, state, maxPlayer) {
     let maxAdvance = 0;
     let minAdvance = 0;
 
-    // Recorrer todas las casillas del tablero.
-    for (let r = 0; r < state.board.length; r++) {
+    // Obtener las piezas mediante la interfaz publica.
+    const { pieces } = game.stateToJSON(state);
 
-        for (let c = 0; c < state.board[r].length; c++) {
+    for (const piece of pieces) {
 
-            const piece = state.board[r][c];
+        const material = piece.king ? 3 : 1;
 
-            if (piece === null) continue;
+        let advance = 0;
 
-            // Una dama vale tres veces un peon.
-            const material = piece.king ? 3 : 1;
+        if (!piece.king) {
+            advance = piece.color === 'X'
+                ? piece.r - 1
+                : 6 - piece.r;
+        }
 
-            // Calcular el avance de los peones.
-            let advance = 0;
-
-            if (!piece.king) {
-                advance = piece.color === 'X'
-                    ? r
-                    : state.board.length - 1 - r;
-            }
-
-            if (piece.color === maxPlayer) {
-                maxMaterial += material;
-                maxAdvance += advance;
-            } else {
-                minMaterial += material;
-                minAdvance += advance;
-            }
+        if (piece.color === maxPlayer) {
+            maxMaterial += material;
+            maxAdvance += advance;
+        } else {
+            minMaterial += material;
+            minAdvance += advance;
         }
     }
 
-    // Consultar la movilidad de ambos jugadores.
     const maxMobility = game.getLegalMoves({
         ...state,
         turn: maxPlayer
@@ -59,7 +49,6 @@ export function evaluate(game, state, maxPlayer) {
         turn: minPlayer
     }).length;
 
-    // Diferencias desde la perspectiva de MAX.
     const material = maxMaterial - minMaterial;
     const mobility = maxMobility - minMobility;
     const advance = maxAdvance - minAdvance;
