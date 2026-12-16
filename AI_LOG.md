@@ -32,7 +32,7 @@ Equipo 07 - Introducción a la IA - UNET
 
 | # | Integrante | Herramienta | Tarea | Propuesta de la IA | Qué modificamos | Cómo lo verificamos |
 |---|---|---|---|---|---|---|
-| 1 | Alejandro | Sin registro | Primera versión de la interfaz (`web/`): tablero 6x6 con piezas de prueba y estilo visual | Pendiente: Alejandro debe indicar si usó alguna herramienta de IA y para qué. | La integración de la web con el motor y los agentes la realizó Carlos (ver sección 1, fila 5), conservando el estilo visual de Alejandro. | Pendiente de que Alejandro lo complete. |
+| 1 | Alejandro | Gemini | Primera versión de la interfaz (`web/`): tablero 6x6 con piezas de prueba y estilo visual | Estructura HTML/CSS/JS para renderizar una cuadrícula 6x6 con casillas oscuras ($r + c$ impar), estado inicial de prueba, indicador de turno y ayuda para resolver el error `403` de credenciales de Git al hacer `push`. | Se eliminaron las letras `X` y `O` visibles sobre las fichas para mostrar círculos Blancos y Negros (con `★` para damas), se añadieron los roles en el indicador de turno y coordenadas numéricas `1,1` a `6,6` conservando `"X"` y `"O"` únicamente en el estado interno. La integración posterior con el motor y los agentes la realizó Carlos (ver sección 1, fila 5), conservando este diseño visual. | Se ejecutó localmente con `npm start`, comprobando en el navegador y en la consola (`F12`) que el tablero, las fichas y las coordenadas cargaran sin errores, y se subió a la rama `feat/web` (commit `27ca356`). |
 
 ## 4. David - Pruebas y experimentos
 
@@ -83,7 +83,9 @@ Se comprobó la igualdad de valores y los conteos de nodos, además de ejecutar 
 
 ### Alejandro
 
-Pendiente de completar.
+**Decisión 1 - Separar la representación visual del tablero del estado interno (`X`/`O`).**
+El contrato del motor identifica a los jugadores con `"X"` y `"O"`, pero mostrar esas letras directamente en pantalla resultaba poco intuitivo para jugar. Se decidió mantener `"X"` y `"O"` únicamente en la estructura interna del estado y traducirlos en `web/ui.js` y `web/style.css` a fichas visuales Blancas y Negras (con estrella `★` para damas), acompañadas de coordenadas numéricas estándar `1,1` a `6,6` y casillas jugables definidas por paridad $r + c$ impar. Alternativa descartada: renderizar texto crudo (`X`, `O`, `KX`, `KO`) dentro de cada celda.
+Propuesta inicial de Gemini ajustada manualmente en `web/ui.js` y `web/style.css`. Verificación: prueba visual en navegador mediante `npm start` y posterior integración directa con `web/controller.js` y `tests/web.test.js` sin alterar los estilos.
 
 ### David
 
