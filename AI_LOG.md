@@ -107,4 +107,12 @@ Propuesta de Claude, aplicada en `src/search-demo/uninformed.js`. Verificación:
 
 ## 6. Validación final de las decisiones propias
 
-Pendiente de revisión conjunta del equipo para identificar y justificar al menos dos decisiones técnicas propias que cumplan los requisitos del enunciado.
+Cada integrante registró en la sección 5 sus decisiones técnicas propias: Carlos 4, Kimberly 2, Alejandro 1 y David 4, en total 11. El enunciado exige un mínimo de dos, por lo que el equipo cumple el requisito.
+
+Las que más influyen en el resultado del proyecto son:
+- **Retirar las capturadas al instante** (Carlos), que define cómo se generan las cadenas de captura.
+- **Acceder al tablero por la interfaz pública `stateToJSON()`** en la heurística (Kimberly), para respetar el contrato de datos.
+- **Separar la representación visual del estado interno `X`/`O`** (Alejandro), que mantiene la interfaz independiente del motor.
+- **Semilla distinta en cada jugada del aleatorio y mediana de 3 ejecuciones** (David), que hacen reproducibles el torneo y las mediciones.
+
+Cada decisión incluye en la sección 5 su alternativa descartada, su autor y cómo se verificó.
